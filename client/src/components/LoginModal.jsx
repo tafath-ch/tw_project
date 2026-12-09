@@ -62,7 +62,7 @@ export default function LoginModal({ open, onClose }) {
                                     id="loginInput"
                                     type="text"
                                     className="form-control"
-                                    placeholder="Ex: admin, amina, karim"
+                                    placeholder="Votre login"
                                     value={login}
                                     onChange={(e) => setLogin(e.target.value)}
                                     required
@@ -81,10 +81,6 @@ export default function LoginModal({ open, onClose }) {
                                     required
                                 />
                             </div>
-
-                            <small className="text-muted d-block">
-                                Comptes (mdp : <code>123456</code>) : <code>admin</code> (Admin), <code>karim</code> (Employé), <code>amina</code> (Client)
-                            </small>
                         </div>
 
                         <div className="modal-footer">
