@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { isAuthentificated, whoIsAuthentificated } from "../utils/authHelpers";
 import { logoutUser } from "../store/authSlice";
@@ -9,17 +9,50 @@ export default function Navbar({ onOpenLogin }) {
     const auth = useSelector((state) => state.auth);
     const panierItems = useSelector((state) => state.panier.items);
 
+    const [openDropdown, setOpenDropdown] = useState(null);
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const navRef = useRef(null);
+
     const authenticated = isAuthentificated(auth);
     const labelCompte = authenticated ? whoIsAuthentificated(auth) : "Mon Compte";
     const totalArticles = panierItems.reduce((sum, i) => sum + i.quantite, 0);
 
+    useEffect(() => {
+        setOpenDropdown(null);
+    }, [authenticated]);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (navRef.current && !navRef.current.contains(event.target)) {
+                setOpenDropdown(null);
+            }
+        };
+        const handleEscape = (event) => {
+            if (event.key === "Escape") {
+                setOpenDropdown(null);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("keydown", handleEscape);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, []);
+
+    const toggleDropdown = (name) => {
+        setOpenDropdown((prev) => (prev === name ? null : name));
+    };
+
     const handleLogout = async (e) => {
         e.preventDefault();
+        setOpenDropdown(null);
+        setMobileOpen(false);
         await dispatch(logoutUser());
     };
 
     return (
-        <nav className="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow-sm">
+        <nav ref={navRef} className="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow-sm">
             <div className="container">
                 <a className="navbar-brand fw-bold" href="#accueil">
                     <span className="spinner-border spinner-border-sm text-warning me-2"></span>
@@ -29,34 +62,52 @@ export default function Navbar({ onOpenLogin }) {
                 <button
                     className="navbar-toggler"
                     type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#menuPrincipal"
+                    aria-expanded={mobileOpen}
+                    aria-label="Afficher le menu"
+                    onClick={() => setMobileOpen((prev) => !prev)}
                 >
                     <span className="navbar-toggler-icon"></span>
                 </button>
 
-                <div className="collapse navbar-collapse" id="menuPrincipal">
+                <div className={`collapse navbar-collapse ${mobileOpen ? "show" : ""}`} id="menuPrincipal">
                     <ul className="navbar-nav ms-auto align-items-lg-center">
                         <li className="nav-item">
-                            <a className="nav-link active" href="#accueil">Accueil</a>
+                            <a className="nav-link active" href="#accueil" onClick={() => setMobileOpen(false)}>
+                                Accueil
+                            </a>
                         </li>
 
                         <li className="nav-item dropdown">
-                            <a
-                                className="nav-link dropdown-toggle"
-                                href="#bouquets"
-                                data-bs-toggle="dropdown"
+                            <button
+                                type="button"
+                                className="nav-link dropdown-toggle btn btn-link text-decoration-none"
+                                aria-expanded={openDropdown === "boutiques"}
+                                onClick={() => toggleDropdown("boutiques")}
                             >
                                 Nos boutiques
-                            </a>
-                            <ul className="dropdown-menu">
+                            </button>
+                            <ul className={`dropdown-menu ${openDropdown === "boutiques" ? "show" : ""}`}>
                                 <li>
-                                    <a className="dropdown-item" href="#bouquets">
+                                    <a
+                                        className="dropdown-item"
+                                        href="#bouquets"
+                                        onClick={() => {
+                                            setOpenDropdown(null);
+                                            setMobileOpen(false);
+                                        }}
+                                    >
                                         Tous nos bouquets
                                     </a>
                                 </li>
                                 <li>
-                                    <a className="dropdown-item" href="#commande">
+                                    <a
+                                        className="dropdown-item"
+                                        href="#commande"
+                                        onClick={() => {
+                                            setOpenDropdown(null);
+                                            setMobileOpen(false);
+                                        }}
+                                    >
                                         Commander
                                     </a>
                                 </li>
@@ -64,54 +115,68 @@ export default function Navbar({ onOpenLogin }) {
                         </li>
 
                         <li className="nav-item">
-                            <a className="nav-link" href="#conseils">Conseils</a>
+                            <a className="nav-link" href="#conseils" onClick={() => setMobileOpen(false)}>
+                                Conseils
+                            </a>
                         </li>
 
                         <li className="nav-item">
-                            <a className="nav-link" href="#apropos">À propos</a>
+                            <a className="nav-link" href="#apropos" onClick={() => setMobileOpen(false)}>
+                                À propos
+                            </a>
                         </li>
 
                         <li className="nav-item">
-                            <a className="nav-link" href="#contact">Contact</a>
+                            <a className="nav-link" href="#contact" onClick={() => setMobileOpen(false)}>
+                                Contact
+                            </a>
                         </li>
 
                         <li className="nav-item ms-lg-2 my-1 my-lg-0">
                             <button
                                 type="button"
                                 className="btn btn-warning btn-sm fw-semibold"
-                                onClick={() => dispatch(openPanier())}
+                                onClick={() => {
+                                    setOpenDropdown(null);
+                                    setMobileOpen(false);
+                                    dispatch(openPanier());
+                                }}
                             >
                                 Panier ({totalArticles})
                             </button>
                         </li>
 
                         {!authenticated ? (
-                            <li className="nav-item">
-                                <a
-                                    className="nav-link fw-semibold"
-                                    href="#compte"
+                            <li className="nav-item ms-lg-2">
+                                <button
+                                    type="button"
+                                    className="nav-link btn btn-link fw-semibold text-white text-decoration-none"
                                     id="menuCompte"
-                                    onClick={(e) => {
-                                        e.preventDefault();
+                                    onClick={() => {
+                                        setMobileOpen(false);
                                         onOpenLogin();
                                     }}
                                 >
                                     {labelCompte}
-                                </a>
+                                </button>
                             </li>
                         ) : (
-                            <li className="nav-item dropdown">
-                                <a
-                                    className="nav-link dropdown-toggle fw-semibold text-white"
-                                    href="#compte"
+                            <li className="nav-item dropdown ms-lg-2">
+                                <button
+                                    type="button"
+                                    className="nav-link dropdown-toggle btn btn-link fw-semibold text-white text-decoration-none"
                                     id="menuCompte"
-                                    role="button"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false"
+                                    aria-expanded={openDropdown === "compte"}
+                                    onClick={() => toggleDropdown("compte")}
                                 >
                                     {labelCompte}
-                                </a>
-                                <ul className="dropdown-menu dropdown-menu-end">
+                                </button>
+                                <ul
+                                    className={`dropdown-menu dropdown-menu-end ${
+                                        openDropdown === "compte" ? "show" : ""
+                                    }`}
+                                    style={{ right: 0, left: "auto" }}
+                                >
                                     <li>
                                         <span className="dropdown-item-text text-muted small">
                                             Connecté : {auth.user?.login} ({auth.user?.role})
