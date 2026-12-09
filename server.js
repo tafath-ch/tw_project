@@ -20,6 +20,9 @@ const initialiserDonnees = require("./seeders/initialData");
 const { lireFleurs, calculerPrixTotal } = require("./utils/bouquetUtils");
 const bouquetRoutes = require("./routes/bouquetRoutes");
 const fleurRoutes = require("./routes/fleurRoutes");
+const userRoutes = require("./routes/userRoutes");
+const commandeRoutes = require("./routes/commandeRoutes");
+const { optionalAuth } = require("./middleware/authJwt");
 
 const server = express();
 const PORT = process.env.PORT || 5000;
@@ -68,12 +71,18 @@ if (fs.existsSync(distDir)) {
 // ======================================
 
 function verifierConnexion(req, res, next) {
-    if (!req.session.userId) {
-        return res.status(401).json({
-            message: "Veuillez vous connecter."
-        });
-    }
-    next();
+    optionalAuth(req, res, () => {
+        if (req.user && req.user.id) {
+            req.session.userId = req.user.id;
+            return next();
+        }
+        if (!req.session.userId) {
+            return res.status(401).json({
+                message: "Veuillez vous connecter."
+            });
+        }
+        next();
+    });
 }
 
 // ======================================
@@ -107,6 +116,9 @@ server.get("/tp2-tailwind", (req, res) => {
 server.use("/api/bouquets", bouquetRoutes);
 server.use("/api/fleurs", fleurRoutes);
 server.use("/fleurs", fleurRoutes);
+server.use("/api/user", userRoutes);
+server.use("/api/commandes", commandeRoutes);
+server.use("/api/panier", commandeRoutes);
 
 // ======================================
 // 6. BROUILLONS (SESSION EXERCICE 1)

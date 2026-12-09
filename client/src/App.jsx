@@ -10,28 +10,47 @@ import {
     closeLikesModal
 } from "./store/bouquetsSlice";
 import { fetchFleurs } from "./store/fleursSlice";
+import { verifyToken } from "./store/authSlice";
+import { addToCart } from "./store/panierSlice";
+import { isAuthentificated } from "./utils/authHelpers";
 import Navbar from "./components/Navbar";
 import Carousel from "./components/Carousel";
 import BouquetCard from "./components/BouquetCard";
 import BouquetForm from "./components/BouquetForm";
 import LikesModal from "./components/LikesModal";
+import LoginModal from "./components/LoginModal";
+import PanierModal from "./components/PanierModal";
 import Sections from "./components/Sections";
 
 export default function App() {
     const dispatch = useDispatch();
+    const auth = useSelector((state) => state.auth);
     const { items: bouquets, loading, error, likesModal } = useSelector((state) => state.bouquets);
     const { items: fleurs } = useSelector((state) => state.fleurs);
 
     const [showForm, setShowForm] = useState(false);
+    const [showLogin, setShowLogin] = useState(false);
     const [bouquetEnEdition, setBouquetEnEdition] = useState(null);
     const [feedback, setFeedback] = useState(null);
+
+    const authenticated = isAuthentificated(auth);
+
+    useEffect(() => {
+        if (auth.token) {
+            dispatch(verifyToken());
+        }
+    }, [dispatch]);
 
     useEffect(() => {
         dispatch(fetchBouquets());
         dispatch(fetchFleurs());
-    }, [dispatch]);
+    }, [dispatch, auth.isAuthenticated, auth.token]);
 
     const handleOpenCreate = () => {
+        if (!authenticated) {
+            setShowLogin(true);
+            return;
+        }
         setBouquetEnEdition(null);
         setShowForm(true);
         setFeedback(null);
@@ -80,9 +99,14 @@ export default function App() {
         dispatch(fetchBouquetLikes(id));
     };
 
+    const handleAddToCart = (bouquet) => {
+        dispatch(addToCart(bouquet));
+        setFeedback({ type: "info", text: `« ${bouquet.nom} » ajouté au panier.` });
+    };
+
     return (
         <>
-            <Navbar />
+            <Navbar onOpenLogin={() => setShowLogin(true)} />
             <Carousel />
 
             <section id="bouquets" className="container my-5">
@@ -109,7 +133,7 @@ export default function App() {
                     </div>
                 )}
 
-                {showForm && (
+                {showForm && authenticated && (
                     <BouquetForm
                         fleurs={fleurs}
                         bouquetEnEdition={bouquetEnEdition}
@@ -135,6 +159,7 @@ export default function App() {
                             bouquet={bouquet}
                             onToggleLike={handleToggleLike}
                             onShowLikes={handleShowLikes}
+                            onAddToCart={handleAddToCart}
                             onEdit={handleOpenEdit}
                             onDelete={handleDelete}
                         />
@@ -145,6 +170,15 @@ export default function App() {
             <LikesModal
                 modalState={likesModal}
                 onClose={() => dispatch(closeLikesModal())}
+            />
+
+            <LoginModal
+                open={showLogin}
+                onClose={() => setShowLogin(false)}
+            />
+
+            <PanierModal
+                onRequireLogin={() => setShowLogin(true)}
             />
 
             <Sections />

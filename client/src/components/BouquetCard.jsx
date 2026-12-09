@@ -1,9 +1,19 @@
 import React from "react";
+import { useSelector } from "react-redux";
 import { isAuthentificated } from "../utils/authHelpers";
 
-export default function BouquetCard({ bouquet, onToggleLike, onShowLikes, onEdit, onDelete }) {
-    const authenticated = isAuthentificated();
-    const totalLikes = bouquet.totalLikes ?? 0;
+export default function BouquetCard({
+    bouquet,
+    onToggleLike,
+    onShowLikes,
+    onAddToCart,
+    onEdit,
+    onDelete
+}) {
+    const auth = useSelector((state) => state.auth);
+    const authenticated = isAuthentificated(auth);
+    const hasLikes = authenticated && bouquet.totalLikes !== undefined;
+    const hasPrice = authenticated && bouquet.prixTotal !== undefined;
 
     return (
         <div className="col-12 col-sm-6 col-lg-3">
@@ -32,9 +42,15 @@ export default function BouquetCard({ bouquet, onToggleLike, onShowLikes, onEdit
                         </div>
                     )}
 
-                    <p className="fw-bold mt-auto mb-0">
-                        Prix : {Number(bouquet.prixTotal || 0).toFixed(2)} DA
-                    </p>
+                    {hasPrice ? (
+                        <p className="fw-bold mt-auto mb-0">
+                            Prix : {Number(bouquet.prixTotal).toFixed(2)} DA
+                        </p>
+                    ) : (
+                        <p className="text-muted fst-italic mt-auto mb-0 small">
+                            Connectez-vous pour voir le prix
+                        </p>
+                    )}
                 </div>
 
                 <div className="card-footer bg-white d-flex flex-column gap-2">
@@ -59,32 +75,46 @@ export default function BouquetCard({ bouquet, onToggleLike, onShowLikes, onEdit
                             {bouquet.liked ? "Unlike ♥" : "Like ♡"}
                         </button>
 
-                        <button
-                            type="button"
-                            className="btn btn-sm btn-outline-secondary"
-                            onClick={() => onShowLikes(bouquet.id)}
-                            title="Voir la liste des utilisateurs qui ont liké"
-                        >
-                            {totalLikes} {totalLikes > 1 ? "likes" : "like"}
-                        </button>
+                        {hasLikes && (
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-outline-secondary"
+                                onClick={() => onShowLikes(bouquet.id)}
+                                title="Voir la liste des utilisateurs qui ont liké"
+                            >
+                                {bouquet.totalLikes} {bouquet.totalLikes > 1 ? "likes" : "like"}
+                            </button>
+                        )}
                     </div>
 
-                    <div className="d-flex justify-content-center gap-2">
-                        <button
-                            type="button"
-                            className="btn btn-sm btn-outline-warning"
-                            onClick={() => onEdit(bouquet)}
-                        >
-                            Modifier
-                        </button>
-                        <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => onDelete(bouquet)}
-                        >
-                            Supprimer
-                        </button>
-                    </div>
+                    {authenticated && (
+                        <>
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-success w-100"
+                                onClick={() => onAddToCart(bouquet)}
+                            >
+                                + Ajouter au panier
+                            </button>
+
+                            <div className="d-flex justify-content-center gap-2">
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-outline-warning"
+                                    onClick={() => onEdit(bouquet)}
+                                >
+                                    Modifier
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-outline-danger"
+                                    onClick={() => onDelete(bouquet)}
+                                >
+                                    Supprimer
+                                </button>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </div>

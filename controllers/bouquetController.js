@@ -12,8 +12,32 @@ const { lireFleurs, calculerPrixTotal } = require("../utils/bouquetUtils");
 
 /**
  * Format a Bouquet Sequelize instance into a JSON response object.
+ * Si l'utilisateur n'est pas authentifié (isAuthenticated === false),
+ * on masque totalLikes, prixTotal et les prix unitaires des fleurs.
  */
-async function formaterBouquet(bouquet, activeUserId = null) {
+async function formaterBouquet(bouquet, activeUserId = null, isAuthenticated = false) {
+    const donnees = bouquet.toJSON();
+
+    let prixTotal = 0;
+    const fleursFormatees = (donnees.fleurs || []).map((fleur) => {
+        if (isAuthenticated) {
+            prixTotal +=
+                Number(fleur.prixUnitaire) *
+                Number(fleur.BouquetFleur ? fleur.BouquetFleur.nombre : 0);
+            return fleur;
+        }
+        const { prixUnitaire, ...fleurSansPrix } = fleur;
+        return fleurSansPrix;
+    });
+
+    if (!isAuthenticated) {
+        const { totalLikes: _ignoredTotalLikes, ...bouquetSansInfosPrivees } = donnees;
+        return {
+            ...bouquetSansInfosPrivees,
+            fleurs: fleursFormatees
+        };
+    }
+
     const totalLikes = await Like.count({
         where: { BouquetId: bouquet.id }
     });
@@ -29,37 +53,13 @@ async function formaterBouquet(bouquet, activeUserId = null) {
         liked = Boolean(userLike);
     }
 
-    const donnees = bouquet.toJSON();
-    let prixTotal = 0;
-
-    if (Array.isArray(donnees.fleurs)) {
-        donnees.fleurs.forEach((fleur) => {
-            prixTotal +=
-                Number(fleur.prixUnitaire) *
-                Number(fleur.BouquetFleur ? fleur.BouquetFleur.nombre : 0);
-        });
-    }
-
     return {
         ...donnees,
+        fleurs: fleursFormatees,
         prixTotal,
         liked,
         totalLikes
     };
-}
-
-/**
- * Resolve which user ID to attribute likes to in Exercice 2 (no auth required yet).
- */
-async function resoudreUtilisateurActif(req) {
-    if (req.user && req.user.id) {
-        return req.user.id;
-    }
-    if (req.session && req.session.userId) {
-        return req.session.userId;
-    }
-    const defaultUser = await User.findOne({ order: [["id", "ASC"]] });
-    return defaultUser ? defaultUser.id : null;
 }
 
 // ======================================
@@ -78,9 +78,11 @@ exports.listerBouquets = async (req, res) => {
             order: [["id", "ASC"]]
         });
 
-        const activeUserId = await resoudreUtilisateurActif(req);
+        const isAuthenticated = Boolean(req.user && req.user.id);
+        const activeUserId = isAuthenticated ? req.user.id : null;
+
         const resultat = await Promise.all(
-            bouquets.map((bouquet) => formaterBouquet(bouquet, activeUserId))
+            bouquets.map((bouquet) => formaterBouquet(bouquet, activeUserId, isAuthenticated))
         );
 
         res.json(resultat);
@@ -111,8 +113,9 @@ exports.obtenirBouquet = async (req, res) => {
             });
         }
 
-        const activeUserId = await resoudreUtilisateurActif(req);
-        const resultat = await formaterBouquet(bouquet, activeUserId);
+        const isAuthenticated = Boolean(req.user && req.user.id);
+        const activeUserId = isAuthenticated ? req.user.id : null;
+        const resultat = await formaterBouquet(bouquet, activeUserId, isAuthenticated);
 
         res.json(resultat);
     } catch (erreur) {
@@ -159,11 +162,11 @@ exports.ajouterBouquet = async (req, res) => {
         await calculerPrixTotal(fleurs);
 
         let brouillon = null;
-        if (brouillonId && req.session && req.session.userId) {
+        if (brouillonId && req.user && req.user.id) {
             brouillon = await Brouillon.findOne({
                 where: {
                     id: brouillonId,
-                    UserId: req.session.userId
+                    UserId: req.user.id
                 }
             });
         }
@@ -199,7 +202,7 @@ exports.ajouterBouquet = async (req, res) => {
             }]
         });
 
-        const formatted = await formaterBouquet(bouquetComplet, null);
+        const formatted = await formaterBouquet(bouquetComplet, req.user.id, true);
 
         res.status(201).json({
             message: "Bouquet ajouté avec succès !",
@@ -286,8 +289,7 @@ exports.modifierBouquet = async (req, res) => {
             }]
         });
 
-        const activeUserId = await resoudreUtilisateurActif(req);
-        const formatted = await formaterBouquet(bouquetMisAJour, activeUserId);
+        const formatted = await formaterBouquet(bouquetMisAJour, req.user.id, true);
 
         res.json({
             message: "Bouquet modifié avec succès !",
@@ -361,13 +363,7 @@ exports.supprimerBouquet = async (req, res) => {
 exports.toggleLike = async (req, res) => {
     try {
         const bouquetId = Number(req.params.id);
-        const userId = await resoudreUtilisateurActif(req);
-
-        if (!userId) {
-            return res.status(401).json({
-                message: "Aucun utilisateur disponible pour liker."
-            });
-        }
+        const userId = req.user.id;
 
         const bouquet = await Bouquet.findByPk(bouquetId);
         if (!bouquet) {

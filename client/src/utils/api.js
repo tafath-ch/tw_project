@@ -1,10 +1,31 @@
+let tokenGetter = () => null;
+
 /**
- * Effectue une requête HTTP GET (ou personnalisée) et retourne le JSON.
+ * Enregistre une fonction permettant à fetchData/postData de lire le JWT courant depuis Redux.
+ */
+export function setTokenGetter(fn) {
+    tokenGetter = fn;
+}
+
+function buildHeaders(customHeaders = {}, includeJsonContentType = false) {
+    const headers = {
+        ...(includeJsonContentType ? { "Content-Type": "application/json" } : {}),
+        ...customHeaders
+    };
+
+    const token = tokenGetter ? tokenGetter() : null;
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+
+    return headers;
+}
+
+/**
+ * Effectue une requête HTTP GET (ou personnalisée) avec en-tête Authorization si un JWT est présent.
  */
 export async function fetchData(url, options = {}) {
-    const headers = {
-        ...(options.headers || {})
-    };
+    const headers = buildHeaders(options.headers || {}, false);
 
     const response = await fetch(url, {
         ...options,
@@ -19,15 +40,12 @@ export async function fetchData(url, options = {}) {
 }
 
 /**
- * Effectue une requête HTTP POST (JSON ou FormData) et retourne le JSON.
+ * Effectue une requête HTTP POST/PUT/DELETE (JSON ou FormData) avec en-tête Authorization si un JWT est présent.
  */
 export async function postData(url, body, options = {}) {
     const method = options.method || "POST";
     const isFormData = body instanceof FormData;
-    const headers = {
-        ...(isFormData ? {} : { "Content-Type": "application/json" }),
-        ...(options.headers || {})
-    };
+    const headers = buildHeaders(options.headers || {}, !isFormData);
 
     const response = await fetch(url, {
         ...options,

@@ -1,12 +1,20 @@
+import store from "../store/store";
+
 /**
- * Exercice 2 :
- * Pour le moment, isAuthentificated retourne true et whoIsAuthentificated retourne "Mon Compte".
- * Dans l'exercice 3, ces deux fonctions consulteront l'état global Redux.
+ * Exercice 3 :
+ * Consulte l'état global géré par Redux pour déterminer si l'utilisateur est authentifié.
  */
-export function isAuthentificated() {
-    return true;
+export function isAuthentificated(authState = store.getState().auth) {
+    return Boolean(authState?.isAuthenticated && authState?.token && authState?.user);
 }
 
-export function whoIsAuthentificated() {
-    return "Mon Compte";
+/**
+ * Exercice 3 :
+ * Retourne le Nom Complet de l'utilisateur authentifié depuis Redux, ou "Mon Compte" sinon.
+ */
+export function whoIsAuthentificated(authState = store.getState().auth) {
+    if (!isAuthentificated(authState)) {
+        return "Mon Compte";
+    }
+    return authState.user.nomComplet || authState.user.login || "Mon Compte";
 }
