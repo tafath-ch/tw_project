@@ -1,0 +1,18 @@
+
+/* Espace pour éviter que la navbar fixe cache le contenu */
+body {
+    padding-top: 56px;
+}
+
+/* Hauteur des images du slider */
+.carousel-item img {
+    height: 450px;
+    object-fit: cover;
+}
+
+/* Fond sombre derrière les textes du slider */
+.carousel-caption {
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 10px;
+    padding: 15px;
+}

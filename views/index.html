@@ -1,0 +1,438 @@
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleurExpress - Gestion des bouquets</title>
+
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .login-container {
+            max-width: 430px;
+            margin: 90px auto;
+        }
+
+        .login-card {
+            border: none;
+            border-radius: 15px;
+        }
+
+        .login-title {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .card-img-top {
+            height: 220px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================================== -->
+<!-- 1. INTERFACE DE CONNEXION -->
+<!-- ================================== -->
+
+<div id="interfaceConnexion" class="container">
+
+    <div class="login-container">
+
+        <div class="card shadow login-card">
+
+            <div class="card-body p-4">
+
+                <h2 class="text-center login-title mb-2">
+                    🌸 FleurExpress
+                </h2>
+
+                <p class="text-center text-muted mb-4">
+                    Connectez-vous à votre espace
+                </p>
+
+                <div id="messageConnexion"></div>
+
+                <form id="formConnexion">
+
+                    <div class="mb-3">
+                        <label for="login" class="form-label">
+                            Login
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="login"
+                            placeholder="Votre login"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="motDePasse" class="form-label">
+                            Mot de passe
+                        </label>
+
+                        <input
+                            type="password"
+                            class="form-control"
+                            id="motDePasse"
+                            placeholder="Votre mot de passe"
+                            required
+                        >
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-success w-100"
+                        id="btnConnexion"
+                    >
+                        Se connecter
+                    </button>
+
+                </form>
+
+                <p class="text-center text-muted mt-4 mb-0">
+                    FleurExpress © 2026
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================================== -->
+<!-- 2. INTERFACE PRINCIPALE -->
+<!-- ================================== -->
+
+<div id="interfacePrincipale" class="d-none">
+
+    <!-- Menu -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+
+        <div class="container">
+
+            <a class="navbar-brand fw-bold" href="#">
+                🌸 FleurExpress
+            </a>
+
+            <div class="d-flex align-items-center gap-3">
+
+                <span class="text-white" id="nomUtilisateur"></span>
+
+                <button
+                    class="btn btn-outline-light btn-sm"
+                    id="btnDeconnexion"
+                >
+                    Déconnexion
+                </button>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Contenu -->
+    <main class="container my-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h2>Nos bouquets</h2>
+
+                <p class="text-muted">
+                    Découvrez notre collection de bouquets.
+                </p>
+            </div>
+
+            <button
+                class="btn btn-success"
+                id="btnAfficherFormulaire"
+            >
+                + Ajouter un bouquet
+            </button>
+
+        </div>
+
+
+        <!-- Formulaire d'ajout -->
+        <div id="formulaireBouquet" class="card shadow-sm mb-4 d-none">
+
+            <div class="card-body">
+
+                <h4 class="mb-3">Ajouter un bouquet</h4>
+
+                <form id="formAjoutBouquet">
+
+                    <div class="mb-3">
+
+                        <label for="nomBouquet" class="form-label">
+                            Nom du bouquet
+                        </label>
+
+                        <input
+                            type="text"
+                            id="nomBouquet"
+                            class="form-control"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="descriptionBouquet" class="form-label">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="descriptionBouquet"
+                            class="form-control"
+                            rows="3"
+                            required
+                        ></textarea>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="imageBouquet" class="form-label">
+                            Photo du bouquet
+                        </label>
+
+                        <input
+                            type="file"
+                            id="imageBouquet"
+                            class="form-control"
+                            accept="image/*"
+                            required
+                        >
+
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        Ajouter
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="btnAnnuler"
+                    >
+                        Annuler
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+        <!-- Liste des bouquets -->
+        <div class="row g-4" id="listeBouquets"></div>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        FleurExpress © 2026
+    </footer>
+
+</div>
+
+
+<!-- ================================== -->
+<!-- 3. JAVASCRIPT -->
+<!-- ================================== -->
+
+<script src="/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/bouquets.js"></script>
+
+<script>
+
+// ======================================
+// CONNEXION
+// ======================================
+
+document.getElementById("formConnexion")
+    .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const login = document.getElementById("login").value.trim();
+
+        const motDePasse = document.getElementById("motDePasse").value;
+
+        const message = document.getElementById("messageConnexion");
+
+        const bouton = document.getElementById("btnConnexion");
+
+        bouton.disabled = true;
+        bouton.textContent = "Connexion...";
+
+        try {
+
+            const reponse = await fetch("/api/login", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    login,
+                    motDePasse
+                })
+
+            });
+
+            const resultat = await reponse.json();
+
+            if (!reponse.ok) {
+
+                throw new Error(resultat.message || "Identifiants incorrects.");
+
+            }
+
+            message.innerHTML = "";
+
+            afficherInterface(resultat.user);
+
+        } catch (erreur) {
+
+            message.innerHTML = `
+                <div class="alert alert-danger">
+                    ${erreur.message}
+                </div>
+            `;
+
+        } finally {
+
+            bouton.disabled = false;
+            bouton.textContent = "Se connecter";
+
+        }
+
+    });
+
+
+// ======================================
+// AFFICHER L'INTERFACE PRINCIPALE
+// ======================================
+
+function afficherInterface(user) {
+
+    document
+        .getElementById("interfaceConnexion")
+        .classList.add("d-none");
+
+    document
+        .getElementById("interfacePrincipale")
+        .classList.remove("d-none");
+
+    document.getElementById("nomUtilisateur").textContent =
+        "Bienvenue, " + user.nomComplet;
+
+    // Charger les bouquets après connexion
+    chargerBouquets();
+
+}
+
+
+// ======================================
+// VÉRIFIER LA SESSION EXISTANTE
+// ======================================
+
+async function verifierSession() {
+
+    try {
+
+        const reponse = await fetch("/api/session");
+
+        if (!reponse.ok) {
+            return;
+        }
+
+        const resultat = await reponse.json();
+
+        if (resultat.connecte && resultat.user) {
+
+            afficherInterface(resultat.user);
+
+        }
+
+    } catch (erreur) {
+
+        console.error("Erreur de vérification de session :", erreur);
+
+    }
+
+}
+
+
+// ======================================
+// DÉCONNEXION
+// ======================================
+
+document.getElementById("btnDeconnexion")
+    .addEventListener("click", async function() {
+
+        try {
+
+            const reponse = await fetch("/api/logout", {
+                method: "POST"
+            });
+
+            if (!reponse.ok) {
+                throw new Error("Erreur lors de la déconnexion.");
+            }
+
+            document
+                .getElementById("interfacePrincipale")
+                .classList.add("d-none");
+
+            document
+                .getElementById("interfaceConnexion")
+                .classList.remove("d-none");
+
+            document.getElementById("formConnexion").reset();
+
+            document.getElementById("messageConnexion").innerHTML = `
+                <div class="alert alert-success">
+                    Déconnexion réussie.
+                </div>
+            `;
+
+        } catch (erreur) {
+
+            alert(erreur.message);
+
+        }
+
+    });
+
+
+// Vérifier la session au chargement
+verifierSession();
+
+</script>
+
+</body>
+</html>

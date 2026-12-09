@@ -1,0 +1,92 @@
+import React from "react";
+import { isAuthentificated } from "../utils/authHelpers";
+
+export default function BouquetCard({ bouquet, onToggleLike, onShowLikes, onEdit, onDelete }) {
+    const authenticated = isAuthentificated();
+    const totalLikes = bouquet.totalLikes ?? 0;
+
+    return (
+        <div className="col-12 col-sm-6 col-lg-3">
+            <div className="card h-100 shadow-sm">
+                <img
+                    src={bouquet.image || "/assets/images/roses.jpg"}
+                    className="card-img-top"
+                    alt={bouquet.nom}
+                    style={{ height: "220px", objectFit: "cover" }}
+                />
+
+                <div className="card-header bg-primary text-white fw-semibold">
+                    {bouquet.nom}
+                </div>
+
+                <div className="card-body d-flex flex-column">
+                    <p className="card-text">{bouquet.description}</p>
+
+                    {Array.isArray(bouquet.fleurs) && bouquet.fleurs.length > 0 && (
+                        <div className="mb-2 d-flex flex-wrap gap-1">
+                            {bouquet.fleurs.map((f) => (
+                                <span key={f.id} className="badge bg-light text-dark border">
+                                    {f.BouquetFleur?.nombre || 1} × {f.nom}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+
+                    <p className="fw-bold mt-auto mb-0">
+                        Prix : {Number(bouquet.prixTotal || 0).toFixed(2)} DA
+                    </p>
+                </div>
+
+                <div className="card-footer bg-white d-flex flex-column gap-2">
+                    <div className="d-flex justify-content-center align-items-center gap-2">
+                        <button
+                            type="button"
+                            className={`btn btn-sm ${
+                                !authenticated
+                                    ? "btn-secondary opacity-50"
+                                    : bouquet.liked
+                                        ? "btn-danger"
+                                        : "btn-outline-primary"
+                            }`}
+                            disabled={!authenticated}
+                            onClick={() => onToggleLike(bouquet.id)}
+                            title={
+                                authenticated
+                                    ? (bouquet.liked ? "Retirer votre like" : "Liker ce bouquet")
+                                    : "Connectez-vous pour liker"
+                            }
+                        >
+                            {bouquet.liked ? "Unlike ♥" : "Like ♡"}
+                        </button>
+
+                        <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary"
+                            onClick={() => onShowLikes(bouquet.id)}
+                            title="Voir la liste des utilisateurs qui ont liké"
+                        >
+                            {totalLikes} {totalLikes > 1 ? "likes" : "like"}
+                        </button>
+                    </div>
+
+                    <div className="d-flex justify-content-center gap-2">
+                        <button
+                            type="button"
+                            className="btn btn-sm btn-outline-warning"
+                            onClick={() => onEdit(bouquet)}
+                        >
+                            Modifier
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={() => onDelete(bouquet)}
+                        >
+                            Supprimer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

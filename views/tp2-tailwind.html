@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FleurExpress - Tailwind CSS</title>
+
+    <!-- Tailwind CSS compilé localement -->
+    <link rel="stylesheet" href="/assets/css/tailwind.css">
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- 1. NAVBAR FIXE -->
+    <nav class="fixed top-0 left-0 z-50 w-full bg-blue-700 text-white shadow-lg">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
+
+            <!-- Logo avec spinner jaune -->
+            <a href="/tp2-tailwind"
+               class="flex items-center gap-3 text-xl font-bold">
+                <span class="inline-block h-5 w-5 animate-spin rounded-full border-4 border-yellow-400 border-t-transparent"
+                      aria-hidden="true"></span>
+                FleurExpress
+            </a>
+
+            <!-- Menus -->
+            <div class="flex items-center gap-5 text-sm font-medium sm:gap-6 sm:text-base">
+
+                <a href="/tp2-tailwind" class="hover:text-yellow-300">
+                    Accueil
+                </a>
+
+                <!-- Menu déroulant 1 -->
+                <details class="relative">
+                    <summary class="cursor-pointer list-none hover:text-yellow-300">
+                        Nos bouquets ▾
+                    </summary>
+
+                    <div class="absolute right-0 mt-3 w-56 rounded-lg bg-white py-2 text-gray-800 shadow-xl">
+                        <a href="#roses" class="block px-4 py-3 hover:bg-blue-50">
+                            Bouquets de roses
+                        </a>
+                        <a href="#tulipes" class="block px-4 py-3 hover:bg-blue-50">
+                            Bouquets de tulipes
+                        </a>
+                        <a href="#mixtes" class="block px-4 py-3 hover:bg-blue-50">
+                            Bouquets mixtes
+                        </a>
+                        <a href="#personnalises" class="block px-4 py-3 hover:bg-blue-50">
+                            Bouquets personnalisés
+                        </a>
+                    </div>
+                </details>
+
+                <!-- Menu déroulant 2 -->
+                <details class="relative">
+                    <summary class="cursor-pointer list-none hover:text-yellow-300">
+                        Nos services ▾
+                    </summary>
+
+                    <div class="absolute right-0 mt-3 w-56 rounded-lg bg-white py-2 text-gray-800 shadow-xl">
+                        <a href="#livraison" class="block px-4 py-3 hover:bg-blue-50">
+                            Livraison à domicile
+                        </a>
+                        <a href="#commande" class="block px-4 py-3 hover:bg-blue-50">
+                            Commande personnalisée
+                        </a>
+                        <a href="#conseils" class="block px-4 py-3 hover:bg-blue-50">
+                            Conseils floraux
+                        </a>
+                    </div>
+                </details>
+
+                <a href="#contact" class="hover:text-yellow-300">
+                    Contact
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Espace sous la navbar fixe -->
+    <main class="pt-20">
+
+        <!-- 2. LANDING PAGE / SLIDER -->
+        <section id="slider" class="relative h-[420px] overflow-hidden bg-gray-900 sm:h-[500px]">
+
+            <!-- Diapositive 1 -->
+            <div class="slide absolute inset-0">
+                <img src="/assets/images/roses.jpg"
+                     alt="Bouquet de roses rouges"
+                     class="h-full w-full object-cover">
+                <div class="absolute inset-0 flex items-center justify-center bg-black/45 px-6 text-center text-white">
+                    <div>
+                        <h1 class="mb-4 text-4xl font-bold sm:text-6xl">
+                            Roses rouges
+                        </h1>
+                        <p class="text-lg sm:text-2xl">
+                            Offrez un bouquet qui exprime vos sentiments.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diapositive 2 -->
+            <div class="slide absolute inset-0 hidden">
+                <img src="/assets/images/tulipes.jpg"
+                     alt="Bouquet de tulipes"
+                     class="h-full w-full object-cover">
+                <div class="absolute inset-0 flex items-center justify-center bg-black/45 px-6 text-center text-white">
+                    <div>
+                        <h2 class="mb-4 text-4xl font-bold sm:text-6xl">
+                            Tulipes de saison
+                        </h2>
+                        <p class="text-lg sm:text-2xl">
+                            De la couleur et de la fraîcheur chaque jour.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diapositive 3 -->
+            <div class="slide absolute inset-0 hidden">
+                <img src="/assets/images/mixte.jpg"
+                     alt="Bouquet de fleurs multicolores"
+                     class="h-full w-full object-cover">
+                <div class="absolute inset-0 flex items-center justify-center bg-black/45 px-6 text-center text-white">
+                    <div>
+                        <h2 class="mb-4 text-4xl font-bold sm:text-6xl">
+                            Bouquets multicolores
+                        </h2>
+                        <p class="text-lg sm:text-2xl">
+                            Des compositions fleuries pour chaque occasion.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diapositive 4 -->
+            <div class="slide absolute inset-0 hidden">
+                <img src="/assets/images/blanc.jpg"
+                     alt="Bouquet de fleurs blanches"
+                     class="h-full w-full object-cover">
+                <div class="absolute inset-0 flex items-center justify-center bg-black/45 px-6 text-center text-white">
+                    <div>
+                        <h2 class="mb-4 text-4xl font-bold sm:text-6xl">
+                            Élégance blanche
+                        </h2>
+                        <p class="text-lg sm:text-2xl">
+                            Une touche raffinée pour vos moments précieux.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contrôles du slider -->
+            <button id="precedent"
+                    type="button"
+                    aria-label="Image précédente"
+                    class="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/50 px-4 py-3 text-2xl text-white hover:bg-black/80">
+                &#10094;
+            </button>
+
+            <button id="suivant"
+                    type="button"
+                    aria-label="Image suivante"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/50 px-4 py-3 text-2xl text-white hover:bg-black/80">
+                &#10095;
+            </button>
+        </section>
+
+        <!-- 3. QUATRE CARTES RESPONSIVES -->
+        <section id="bouquets" class="mx-auto max-w-7xl px-4 py-16">
+            <h2 class="mb-10 text-center text-3xl font-bold text-blue-800">
+                Découvrez nos bouquets
+            </h2>
+
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+
+                <!-- Carte 1 -->
+                <article id="roses" class="flex flex-col overflow-hidden rounded-xl bg-white shadow-md">
+                    <header class="bg-blue-700 p-4 font-bold text-white">
+                        Bouquets de roses
+                    </header>
+                    <div class="flex-1 p-5">
+                        <h3 class="mb-3 text-xl font-semibold">Amour et élégance</h3>
+                        <p class="text-gray-600">
+                            Des roses soigneusement choisies pour célébrer vos plus beaux moments.
+                        </p>
+                    </div>
+                    <footer class="border-t p-4 text-center">
+                        <a href="#commande" class="inline-block rounded-lg bg-blue-700 px-4 py-2 text-white hover:bg-blue-800">
+                            Découvrir
+                        </a>
+                    </footer>
+                </article>
+
+                <!-- Carte 2 -->
+                <article id="tulipes" class="flex flex-col overflow-hidden rounded-xl bg-white shadow-md">
+                    <header class="bg-blue-700 p-4 font-bold text-white">
+                        Bouquets de tulipes
+                    </header>
+                    <div class="flex-1 p-5">
+                        <h3 class="mb-3 text-xl font-semibold">Fraîcheur et couleur</h3>
+                        <p class="text-gray-600">
+                            Des tulipes colorées pour apporter de la joie à votre quotidien.
+                        </p>
+                    </div>
+                    <footer class="border-t p-4 text-center">
+                        <a href="#commande" class="inline-block rounded-lg bg-blue-700 px-4 py-2 text-white hover:bg-blue-800">
+                            Découvrir
+                        </a>
+                    </footer>
+                </article>
+
+                <!-- Carte 3 -->
+                <article id="mixtes" class="flex flex-col overflow-hidden rounded-xl bg-white shadow-md">
+                    <header class="bg-blue-700 p-4 font-bold text-white">
+                        Bouquets mixtes
+                    </header>
+                    <div class="flex-1 p-5">
+                        <h3 class="mb-3 text-xl font-semibold">Un mélange unique</h3>
+                        <p class="text-gray-600">
+                            Combinez plusieurs variétés de fleurs et choisissez leur quantité.
+                        </p>
+                    </div>
+                    <footer class="border-t p-4 text-center">
+                        <a href="#commande" class="inline-block rounded-lg bg-blue-700 px-4 py-2 text-white hover:bg-blue-800">
+                            Découvrir
+                        </a>
+                    </footer>
+                </article>
+
+                <!-- Carte 4 -->
+                <article id="personnalises" class="flex flex-col overflow-hidden rounded-xl bg-white shadow-md">
+                    <header class="bg-blue-700 p-4 font-bold text-white">
+                        Bouquets personnalisés
+                    </header>
+                    <div class="flex-1 p-5">
+                        <h3 class="mb-3 text-xl font-semibold">Votre création</h3>
+                        <p class="text-gray-600">
+                            Choisissez vos fleurs, leur nombre et votre adresse de livraison.
+                        </p>
+                    </div>
+                    <footer class="border-t p-4 text-center">
+                        <a href="#commande" class="inline-block rounded-lg bg-blue-700 px-4 py-2 text-white hover:bg-blue-800">
+                            Personnaliser
+                        </a>
+                    </footer>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- 4. PANNEAU DE TYPE JUMBOTRON -->
+        <section id="apropos" class="mx-auto max-w-7xl px-4 pb-16">
+            <div class="rounded-2xl bg-blue-100 p-8 sm:p-12">
+                <h2 class="mb-5 text-3xl font-bold text-blue-900 sm:text-4xl">
+                    Des fleurs livrées chez vous
+                </h2>
+
+                <p class="mb-5 text-lg leading-8 text-gray-700">
+                    Bienvenue chez FleurExpress ! Choisissez votre bouquet,
+                    sélectionnez les variétés et les quantités souhaitées,
+                    puis indiquez l'adresse de livraison.
+                </p>
+
+                <p class="mb-6 leading-7 text-gray-700">
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                    Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
+                </p>
+
+                <a id="commande" href="#contact"
+                   class="inline-block rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800">
+                    Nous contacter
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 5. PIED DE PAGE -->
+    <footer id="contact" class="bg-blue-700 px-4 py-10 text-center text-white">
+        <div class="mx-auto max-w-5xl">
+            <h2 class="mb-4 text-2xl font-bold">FleurExpress</h2>
+
+            <p class="mb-5 leading-7 text-blue-100">
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                Notre équipe vous accompagne pour offrir des fleurs en toute occasion.
+            </p>
+
+            <a id="droits" href="#droits"
+               class="underline hover:text-yellow-300">
+                Droits des utilisateurs et confidentialité
+            </a>
+
+            <hr class="my-6 border-blue-400">
+
+            <p class="text-sm text-blue-100">
+                &copy; 2026 FleurExpress. Tous droits réservés.
+            </p>
+        </div>
+    </footer>
+
+    <!-- 6. JavaScript local pour faire défiler les images -->
+    <script>
+        const slides = document.querySelectorAll(".slide");
+        const boutonSuivant = document.getElementById("suivant");
+        const boutonPrecedent = document.getElementById("precedent");
+
+        let indexActuel = 0;
+
+        function afficherSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle("hidden", i !== index);
+            });
+        }
+
+        boutonSuivant.addEventListener("click", () => {
+            indexActuel = (indexActuel + 1) % slides.length;
+            afficherSlide(indexActuel);
+        });
+
+        boutonPrecedent.addEventListener("click", () => {
+            indexActuel = (indexActuel - 1 + slides.length) % slides.length;
+            afficherSlide(indexActuel);
+        });
+
+        // Changement automatique toutes les 5 secondes
+        setInterval(() => {
+            indexActuel = (indexActuel + 1) % slides.length;
+            afficherSlide(indexActuel);
+        }, 5000);
+    </script>
+
+</body>
+</html>
