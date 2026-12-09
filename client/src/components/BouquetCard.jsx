@@ -1,6 +1,6 @@
 import React from "react";
 import { useSelector } from "react-redux";
-import { isAuthentificated } from "../utils/authHelpers";
+import { isAuthentificated, canManageBouquets } from "../utils/authHelpers";
 
 export default function BouquetCard({
     bouquet,
@@ -12,6 +12,7 @@ export default function BouquetCard({
 }) {
     const auth = useSelector((state) => state.auth);
     const authenticated = isAuthentificated(auth);
+    const isBackoffice = canManageBouquets(auth);
     const hasLikes = authenticated && bouquet.totalLikes !== undefined;
     const hasPrice = authenticated && bouquet.prixTotal !== undefined;
 
@@ -97,22 +98,24 @@ export default function BouquetCard({
                                 + Ajouter au panier
                             </button>
 
-                            <div className="d-flex justify-content-center gap-2">
-                                <button
-                                    type="button"
-                                    className="btn btn-sm btn-outline-warning"
-                                    onClick={() => onEdit(bouquet)}
-                                >
-                                    Modifier
-                                </button>
-                                <button
-                                    type="button"
-                                    className="btn btn-sm btn-outline-danger"
-                                    onClick={() => onDelete(bouquet)}
-                                >
-                                    Supprimer
-                                </button>
-                            </div>
+                            {isBackoffice && (
+                                <div className="d-flex justify-content-center gap-2">
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-warning"
+                                        onClick={() => onEdit(bouquet)}
+                                    >
+                                        Modifier
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-danger"
+                                        onClick={() => onDelete(bouquet)}
+                                    >
+                                        Supprimer
+                                    </button>
+                                </div>
+                            )}
                         </>
                     )}
                 </div>

@@ -115,7 +115,7 @@ export default function Navbar({ onOpenLogin }) {
                                 <ul className="dropdown-menu dropdown-menu-end">
                                     <li>
                                         <span className="dropdown-item-text text-muted small">
-                                            Connecté ({auth.user?.login})
+                                            Connecté : {auth.user?.login} ({auth.user?.role})
                                         </span>
                                     </li>
                                     <li><hr className="dropdown-divider" /></li>

@@ -86,10 +86,30 @@ function requireAuth(req, res, next) {
     }
 }
 
+/**
+ * Vérifie que l'utilisateur authentifié possède l'un des rôles autorisés.
+ */
+function requireRole(...roles) {
+    return (req, res, next) => {
+        if (!req.user) {
+            return res.status(401).json({
+                message: "Authentification requise."
+            });
+        }
+        if (!roles.includes(req.user.role)) {
+            return res.status(403).json({
+                message: "Accès refusé : rôle insuffisant."
+            });
+        }
+        next();
+    };
+}
+
 module.exports = {
     extractBearerToken,
     signToken,
     revokeToken,
     optionalAuth,
-    requireAuth
+    requireAuth,
+    requireRole
 };

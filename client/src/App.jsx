@@ -12,7 +12,7 @@ import {
 import { fetchFleurs } from "./store/fleursSlice";
 import { verifyToken } from "./store/authSlice";
 import { addToCart } from "./store/panierSlice";
-import { isAuthentificated } from "./utils/authHelpers";
+import { isAuthentificated, canManageBouquets } from "./utils/authHelpers";
 import Navbar from "./components/Navbar";
 import Carousel from "./components/Carousel";
 import BouquetCard from "./components/BouquetCard";
@@ -34,6 +34,7 @@ export default function App() {
     const [feedback, setFeedback] = useState(null);
 
     const authenticated = isAuthentificated(auth);
+    const isBackoffice = canManageBouquets(auth);
 
     useEffect(() => {
         if (auth.token) {
@@ -44,11 +45,14 @@ export default function App() {
     useEffect(() => {
         dispatch(fetchBouquets());
         dispatch(fetchFleurs());
-    }, [dispatch, auth.isAuthenticated, auth.token]);
+        if (!isBackoffice) {
+            setShowForm(false);
+            setBouquetEnEdition(null);
+        }
+    }, [dispatch, auth.isAuthenticated, auth.token, isBackoffice]);
 
     const handleOpenCreate = () => {
-        if (!authenticated) {
-            setShowLogin(true);
+        if (!isBackoffice) {
             return;
         }
         setBouquetEnEdition(null);
@@ -112,15 +116,17 @@ export default function App() {
             <section id="bouquets" className="container my-5">
                 <h2 className="text-center mb-4">Nos bouquets</h2>
 
-                <div className="text-center mb-4">
-                    <button
-                        type="button"
-                        className="btn btn-success"
-                        onClick={handleOpenCreate}
-                    >
-                        + Ajouter un bouquet
-                    </button>
-                </div>
+                {isBackoffice && (
+                    <div className="text-center mb-4">
+                        <button
+                            type="button"
+                            className="btn btn-success"
+                            onClick={handleOpenCreate}
+                        >
+                            + Ajouter un bouquet
+                        </button>
+                    </div>
+                )}
 
                 {feedback && (
                     <div className={`alert alert-${feedback.type} alert-dismissible fade show`}>
@@ -133,7 +139,7 @@ export default function App() {
                     </div>
                 )}
 
-                {showForm && authenticated && (
+                {showForm && isBackoffice && (
                     <BouquetForm
                         fleurs={fleurs}
                         bouquetEnEdition={bouquetEnEdition}

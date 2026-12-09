@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const upload = require("../middleware/upload");
-const { optionalAuth, requireAuth } = require("../middleware/authJwt");
+const { optionalAuth, requireAuth, requireRole } = require("../middleware/authJwt");
 const bouquetController = require("../controllers/bouquetController");
 
 // Lister tous les bouquets (sans prix ni likes si non authentifié)
@@ -17,13 +17,13 @@ router.post("/:id/like", requireAuth, bouquetController.toggleLike);
 // Obtenir un bouquet spécifique
 router.get("/:id", optionalAuth, bouquetController.obtenirBouquet);
 
-// Ajouter un bouquet avec ses fleurs (authentification requise)
-router.post("/", requireAuth, upload.single("image"), bouquetController.ajouterBouquet);
+// Ajouter un bouquet avec ses fleurs (admin ou employe uniquement)
+router.post("/", requireAuth, requireRole("admin", "employe"), upload.single("image"), bouquetController.ajouterBouquet);
 
-// Modifier un bouquet existant (authentification requise)
-router.put("/:id", requireAuth, upload.single("image"), bouquetController.modifierBouquet);
+// Modifier un bouquet existant (admin ou employe uniquement)
+router.put("/:id", requireAuth, requireRole("admin", "employe"), upload.single("image"), bouquetController.modifierBouquet);
 
-// Supprimer un bouquet (authentification requise)
-router.delete("/:id", requireAuth, bouquetController.supprimerBouquet);
+// Supprimer un bouquet (admin ou employe uniquement)
+router.delete("/:id", requireAuth, requireRole("admin", "employe"), bouquetController.supprimerBouquet);
 
 module.exports = router;

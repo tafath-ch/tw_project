@@ -18,3 +18,13 @@ export function whoIsAuthentificated(authState = store.getState().auth) {
     }
     return authState.user.nomComplet || authState.user.login || "Mon Compte";
 }
+
+/**
+ * Vérifie si l'utilisateur authentifié a accès au backoffice (admin ou employe).
+ */
+export function canManageBouquets(authState = store.getState().auth) {
+    if (!isAuthentificated(authState)) {
+        return false;
+    }
+    return ["admin", "employe"].includes(authState.user.role);
+}

@@ -83,7 +83,7 @@ export default function LoginModal({ open, onClose }) {
                             </div>
 
                             <small className="text-muted d-block">
-                                Comptes de test : <code>admin</code> / <code>amina</code> / <code>karim</code> (mot de passe : <code>123456</code>)
+                                Comptes (mdp : <code>123456</code>) : <code>admin</code> (Admin), <code>karim</code> (Employé), <code>amina</code> (Client)
                             </small>
                         </div>
 
