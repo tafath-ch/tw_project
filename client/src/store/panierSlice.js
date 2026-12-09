@@ -1,5 +1,46 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { postData } from "../utils/api";
+import { loginUser, verifyToken, logoutUser } from "./authSlice";
+import { fetchBouquets } from "./bouquetsSlice";
+
+const AUTH_STORAGE_KEY = "fleurexpress_auth";
+const CART_STORAGE_PREFIX = "fleurexpress_panier_user_";
+
+function getInitialUserId() {
+    try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed?.user?.id || null;
+    } catch {
+        return null;
+    }
+}
+
+function loadUserCart(userId) {
+    if (!userId) return [];
+    try {
+        const raw = localStorage.getItem(`${CART_STORAGE_PREFIX}${userId}`);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveUserCart(userId, items) {
+    if (!userId) return;
+    try {
+        if (!items || items.length === 0) {
+            localStorage.removeItem(`${CART_STORAGE_PREFIX}${userId}`);
+        } else {
+            localStorage.setItem(`${CART_STORAGE_PREFIX}${userId}`, JSON.stringify(items));
+        }
+    } catch {
+        // Ignorer si localStorage indisponible
+    }
+}
 
 export const validerAchat = createAsyncThunk(
     "panier/validerAchat",
@@ -29,10 +70,13 @@ export const validerAchat = createAsyncThunk(
     }
 );
 
+const initialUserId = getInitialUserId();
+
 const panierSlice = createSlice({
     name: "panier",
     initialState: {
-        items: [],
+        activeUserId: initialUserId,
+        items: loadUserCart(initialUserId),
         isOpen: false,
         submitting: false,
         error: null,
@@ -56,27 +100,67 @@ const panierSlice = createSlice({
                 state.items.push({ bouquet, quantite: 1 });
             }
             state.lastOrder = null;
+            saveUserCart(state.activeUserId, state.items);
         },
         updateCartQuantity(state, action) {
             const { bouquetId, quantite } = action.payload;
             if (quantite <= 0) {
                 state.items = state.items.filter((i) => i.bouquet.id !== bouquetId);
-                return;
+            } else {
+                const item = state.items.find((i) => i.bouquet.id === bouquetId);
+                if (item) {
+                    item.quantite = quantite;
+                }
             }
-            const item = state.items.find((i) => i.bouquet.id === bouquetId);
-            if (item) {
-                item.quantite = quantite;
-            }
+            saveUserCart(state.activeUserId, state.items);
         },
         removeFromCart(state, action) {
             state.items = state.items.filter((i) => i.bouquet.id !== action.payload);
+            saveUserCart(state.activeUserId, state.items);
         },
         clearCart(state) {
             state.items = [];
+            saveUserCart(state.activeUserId, []);
         }
     },
     extraReducers: (builder) => {
         builder
+            .addCase(loginUser.fulfilled, (state, action) => {
+                const userId = action.payload?.user?.id || null;
+                state.activeUserId = userId;
+                state.items = loadUserCart(userId);
+                state.lastOrder = null;
+                state.error = null;
+            })
+            .addCase(verifyToken.fulfilled, (state, action) => {
+                const userId = action.payload?.id || null;
+                state.activeUserId = userId;
+                state.items = loadUserCart(userId);
+            })
+            .addCase(verifyToken.rejected, (state) => {
+                state.activeUserId = null;
+                state.items = [];
+                state.lastOrder = null;
+            })
+            .addCase(logoutUser.fulfilled, (state) => {
+                // On vide l'affichage Redux sans supprimer la sauvegarde localStorage de l'utilisateur
+                state.activeUserId = null;
+                state.items = [];
+                state.lastOrder = null;
+                state.isOpen = false;
+                state.error = null;
+            })
+            .addCase(fetchBouquets.fulfilled, (state, action) => {
+                if (!state.activeUserId || !Array.isArray(action.payload)) return;
+                const byId = new Map(action.payload.map((b) => [b.id, b]));
+                state.items = state.items
+                    .filter((item) => byId.has(item.bouquet.id))
+                    .map((item) => ({
+                        ...item,
+                        bouquet: byId.get(item.bouquet.id)
+                    }));
+                saveUserCart(state.activeUserId, state.items);
+            })
             .addCase(validerAchat.pending, (state) => {
                 state.submitting = true;
                 state.error = null;
@@ -85,6 +169,7 @@ const panierSlice = createSlice({
                 state.submitting = false;
                 state.items = [];
                 state.lastOrder = action.payload.transaction;
+                saveUserCart(state.activeUserId, []);
             })
             .addCase(validerAchat.rejected, (state, action) => {
                 state.submitting = false;

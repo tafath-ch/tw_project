@@ -2,7 +2,7 @@ import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { isAuthentificated, whoIsAuthentificated } from "../utils/authHelpers";
 import { logoutUser } from "../store/authSlice";
-import { openPanier, clearCart } from "../store/panierSlice";
+import { openPanier } from "../store/panierSlice";
 
 export default function Navbar({ onOpenLogin }) {
     const dispatch = useDispatch();
@@ -16,7 +16,6 @@ export default function Navbar({ onOpenLogin }) {
     const handleLogout = async (e) => {
         e.preventDefault();
         await dispatch(logoutUser());
-        dispatch(clearCart());
     };
 
     return (
