@@ -4,7 +4,7 @@ import { isAuthentificated, whoIsAuthentificated } from "../utils/authHelpers";
 import { logoutUser } from "../store/authSlice";
 import { openPanier } from "../store/panierSlice";
 
-export default function Navbar({ onOpenLogin }) {
+export default function Navbar({ onOpenLogin, onOpenCommandes }) {
     const dispatch = useDispatch();
     const auth = useSelector((state) => state.auth);
     const panierItems = useSelector((state) => state.panier.items);
@@ -183,6 +183,19 @@ export default function Navbar({ onOpenLogin }) {
                                         </span>
                                     </li>
                                     <li><hr className="dropdown-divider" /></li>
+                                    <li>
+                                        <button
+                                            type="button"
+                                            className="dropdown-item"
+                                            onClick={() => {
+                                                setOpenDropdown(null);
+                                                setMobileOpen(false);
+                                                onOpenCommandes();
+                                            }}
+                                        >
+                                            Mes commandes
+                                        </button>
+                                    </li>
                                     <li>
                                         <button
                                             type="button"

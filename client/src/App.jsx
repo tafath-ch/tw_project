@@ -20,6 +20,7 @@ import BouquetForm from "./components/BouquetForm";
 import LikesModal from "./components/LikesModal";
 import LoginModal from "./components/LoginModal";
 import PanierModal from "./components/PanierModal";
+import CommandesModal from "./components/CommandesModal";
 import Sections from "./components/Sections";
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
 
     const [showForm, setShowForm] = useState(false);
     const [showLogin, setShowLogin] = useState(false);
+    const [showCommandes, setShowCommandes] = useState(false);
     const [bouquetEnEdition, setBouquetEnEdition] = useState(null);
     const [feedback, setFeedback] = useState(null);
 
@@ -110,7 +112,10 @@ export default function App() {
 
     return (
         <>
-            <Navbar onOpenLogin={() => setShowLogin(true)} />
+            <Navbar
+                onOpenLogin={() => setShowLogin(true)}
+                onOpenCommandes={() => setShowCommandes(true)}
+            />
             <Carousel />
 
             <section id="bouquets" className="container my-5">
@@ -185,6 +190,11 @@ export default function App() {
 
             <PanierModal
                 onRequireLogin={() => setShowLogin(true)}
+            />
+
+            <CommandesModal
+                open={showCommandes}
+                onClose={() => setShowCommandes(false)}
             />
 
             <Sections />

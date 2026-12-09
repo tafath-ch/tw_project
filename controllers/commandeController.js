@@ -2,9 +2,41 @@ const {
     sequelize,
     Bouquet,
     Fleur,
+    User,
     Transaction,
     TransactionBouquet
 } = require("../models");
+
+function formaterTransactions(transactions) {
+    return transactions.map((tx) => {
+        const plain = tx.toJSON();
+        let montantTotal = 0;
+
+        const bouquets = (plain.bouquets || []).map((b) => {
+            const quantite = Number(b.TransactionBouquet?.nombre || 0);
+            const prixUnitaire = Number(b.TransactionBouquet?.prixUnitaire || 0);
+            const sousTotal = quantite * prixUnitaire;
+            montantTotal += sousTotal;
+
+            return {
+                id: b.id,
+                nom: b.nom,
+                image: b.image,
+                quantite,
+                prixUnitaire,
+                sousTotal
+            };
+        });
+
+        return {
+            id: plain.id,
+            date: plain.date,
+            user: plain.User || null,
+            bouquets,
+            montantTotal
+        };
+    });
+}
 
 // ======================================
 // 1. VALIDER UN ACHAT / PANIER
@@ -115,11 +147,41 @@ exports.listerMesCommandes = async (req, res) => {
             order: [["date", "DESC"]]
         });
 
-        res.json(transactions);
+        res.json(formaterTransactions(transactions));
     } catch (erreur) {
         console.error("Erreur récupération commandes :", erreur);
         res.status(500).json({
             message: "Erreur lors de la récupération de vos commandes."
+        });
+    }
+};
+
+// ======================================
+// 3. LISTER TOUTES LES COMMANDES (ADMIN / EMPLOYE)
+// ======================================
+exports.listerToutesCommandes = async (req, res) => {
+    try {
+        const transactions = await Transaction.findAll({
+            include: [
+                {
+                    model: User,
+                    attributes: ["id", "login", "nomComplet", "role"]
+                },
+                {
+                    model: Bouquet,
+                    as: "bouquets",
+                    attributes: ["id", "nom", "image"],
+                    through: { attributes: ["nombre", "prixUnitaire"] }
+                }
+            ],
+            order: [["date", "DESC"]]
+        });
+
+        res.json(formaterTransactions(transactions));
+    } catch (erreur) {
+        console.error("Erreur récupération toutes commandes :", erreur);
+        res.status(500).json({
+            message: "Erreur lors de la récupération des commandes."
         });
     }
 };
