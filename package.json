@@ -30,7 +30,7 @@
     "react-dom": "^19.3.1",
     "react-redux": "^9.3.1",
     "sequelize": "^6.37.8",
-    "sqlite3": "^6.0.1",
+    "sqlite3": "^5.1.7",
     "vite": "^8.4.2"
   },
   "devDependencies": {
@@ -39,6 +39,6 @@
     "tailwindcss": "^4.3.3"
   },
   "allowScripts": {
-    "sqlite3@6.0.1": true
+    "sqlite3@5.1.7": true
   }
 }
