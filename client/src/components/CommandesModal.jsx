@@ -1,16 +1,27 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { fetchData } from "../utils/api";
-import { canManageBouquets } from "../utils/authHelpers";
+import { canManageBouquets, isAdmin } from "../utils/authHelpers";
 
-export default function CommandesModal({ open, onClose }) {
+export default function CommandesModal({ open, onClose, initialTab = "mes" }) {
     const auth = useSelector((state) => state.auth);
     const isBackoffice = canManageBouquets(auth);
+    const adminUser = isAdmin(auth);
 
     const [activeTab, setActiveTab] = useState("mes");
     const [commandes, setCommandes] = useState([]);
+    const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+
+    useEffect(() => {
+        if (!open) return;
+        const defaultTab = isBackoffice
+            ? (initialTab === "toutes" || (initialTab !== "mes" && adminUser) ? "toutes" : initialTab)
+            : "mes";
+        setActiveTab(defaultTab);
+        setSearch("");
+    }, [open, initialTab, isBackoffice, adminUser]);
 
     useEffect(() => {
         if (!open) return;
@@ -51,6 +62,24 @@ export default function CommandesModal({ open, onClose }) {
         }
     }, [isBackoffice, activeTab]);
 
+    const filteredCommandes = useMemo(() => {
+        const term = search.trim().toLowerCase();
+        if (!term) return commandes;
+        return commandes.filter((cmd) => {
+            const idMatch = String(cmd.id).includes(term);
+            const nomMatch = (cmd.user?.nomComplet || "").toLowerCase().includes(term);
+            const loginMatch = (cmd.user?.login || "").toLowerCase().includes(term);
+            const bouquetMatch = (cmd.bouquets || []).some((b) =>
+                (b.nom || "").toLowerCase().includes(term)
+            );
+            return idMatch || nomMatch || loginMatch || bouquetMatch;
+        });
+    }, [commandes, search]);
+
+    const chiffreAffaires = useMemo(() => {
+        return filteredCommandes.reduce((sum, cmd) => sum + Number(cmd.montantTotal || 0), 0);
+    }, [filteredCommandes]);
+
     if (!open) return null;
 
     return (
@@ -76,26 +105,45 @@ export default function CommandesModal({ open, onClose }) {
 
                     <div className="modal-body">
                         {isBackoffice && (
-                            <ul className="nav nav-tabs mb-3">
-                                <li className="nav-item">
-                                    <button
-                                        type="button"
-                                        className={`nav-link ${activeTab === "mes" ? "active" : ""}`}
-                                        onClick={() => setActiveTab("mes")}
-                                    >
-                                        Mes commandes
-                                    </button>
-                                </li>
-                                <li className="nav-item">
-                                    <button
-                                        type="button"
-                                        className={`nav-link ${activeTab === "toutes" ? "active" : ""}`}
-                                        onClick={() => setActiveTab("toutes")}
-                                    >
-                                        Toutes les commandes
-                                    </button>
-                                </li>
-                            </ul>
+                            <>
+                                <ul className="nav nav-tabs mb-3">
+                                    <li className="nav-item">
+                                        <button
+                                            type="button"
+                                            className={`nav-link ${activeTab === "toutes" ? "active" : ""}`}
+                                            onClick={() => setActiveTab("toutes")}
+                                        >
+                                            Toutes les commandes
+                                        </button>
+                                    </li>
+                                    <li className="nav-item">
+                                        <button
+                                            type="button"
+                                            className={`nav-link ${activeTab === "mes" ? "active" : ""}`}
+                                            onClick={() => setActiveTab("mes")}
+                                        >
+                                            Mes commandes
+                                        </button>
+                                    </li>
+                                </ul>
+
+                                {activeTab === "toutes" && !loading && !error && (
+                                    <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                        <div className="small text-muted">
+                                            <strong>{filteredCommandes.length}</strong> commande(s) · Total :{" "}
+                                            <strong>{chiffreAffaires.toFixed(2)} DA</strong>
+                                        </div>
+                                        <input
+                                            type="search"
+                                            className="form-control form-control-sm"
+                                            style={{ maxWidth: "280px" }}
+                                            placeholder="Rechercher client, login, bouquet, #id..."
+                                            value={search}
+                                            onChange={(e) => setSearch(e.target.value)}
+                                        />
+                                    </div>
+                                )}
+                            </>
                         )}
 
                         {loading && (
@@ -104,22 +152,22 @@ export default function CommandesModal({ open, onClose }) {
 
                         {error && <div className="alert alert-danger">{error}</div>}
 
-                        {!loading && !error && commandes.length === 0 && (
+                        {!loading && !error && filteredCommandes.length === 0 && (
                             <p className="text-center text-muted my-4">
                                 Aucune commande enregistrée.
                             </p>
                         )}
 
-                        {!loading && !error && commandes.length > 0 && (
+                        {!loading && !error && filteredCommandes.length > 0 && (
                             <div className="d-flex flex-column gap-3">
-                                {commandes.map((cmd) => (
+                                {filteredCommandes.map((cmd) => (
                                     <div key={cmd.id} className="card shadow-sm">
                                         <div className="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                                             <div>
                                                 <strong>Commande #{cmd.id}</strong>
                                                 {cmd.user && (
                                                     <span className="badge bg-info text-dark ms-2">
-                                                        {cmd.user.nomComplet} (@{cmd.user.login})
+                                                        {cmd.user.nomComplet} (@{cmd.user.login} · {cmd.user.role})
                                                     </span>
                                                 )}
                                             </div>

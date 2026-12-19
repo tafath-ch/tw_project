@@ -1,19 +1,21 @@
 import React from "react";
 
-export default function Sections() {
+export default function Sections({ commandeContent }) {
     return (
         <>
             <section id="commande" className="container my-5">
-                <div className="p-4 bg-light rounded">
-                    <h2>Commander un bouquet</h2>
-                    <p>
-                        Choisissez votre bouquet préféré et contactez-nous
-                        pour préparer votre commande.
-                    </p>
-                    <a href="#contact" className="btn btn-primary">
-                        Nous contacter pour commander
-                    </a>
-                </div>
+                {commandeContent || (
+                    <div className="p-4 bg-light rounded">
+                        <h2>Commander un bouquet</h2>
+                        <p>
+                            Choisissez votre bouquet préféré et contactez-nous
+                            pour préparer votre commande.
+                        </p>
+                        <a href="#contact" className="btn btn-primary">
+                            Nous contacter pour commander
+                        </a>
+                    </div>
+                )}
             </section>
 
             <section id="conseils" className="container my-5">

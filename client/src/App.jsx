@@ -12,15 +12,17 @@ import {
 import { fetchFleurs } from "./store/fleursSlice";
 import { verifyToken } from "./store/authSlice";
 import { addToCart } from "./store/panierSlice";
-import { isAuthentificated, canManageBouquets } from "./utils/authHelpers";
+import { isAuthentificated, canManageBouquets, isAdmin } from "./utils/authHelpers";
 import Navbar from "./components/Navbar";
 import Carousel from "./components/Carousel";
 import BouquetCard from "./components/BouquetCard";
 import BouquetForm from "./components/BouquetForm";
+import CommandeForm from "./components/CommandeForm";
 import LikesModal from "./components/LikesModal";
 import LoginModal from "./components/LoginModal";
 import PanierModal from "./components/PanierModal";
 import CommandesModal from "./components/CommandesModal";
+import MesAchatsModal from "./components/MesAchatsModal";
 import Sections from "./components/Sections";
 
 export default function App() {
@@ -32,16 +34,17 @@ export default function App() {
     const [showForm, setShowForm] = useState(false);
     const [showLogin, setShowLogin] = useState(false);
     const [showCommandes, setShowCommandes] = useState(false);
+    const [showMesAchats, setShowMesAchats] = useState(false);
+    const [commandesTab, setCommandesTab] = useState("mes");
     const [bouquetEnEdition, setBouquetEnEdition] = useState(null);
+    const [preselectedBouquet, setPreselectedBouquet] = useState(null);
     const [feedback, setFeedback] = useState(null);
 
     const authenticated = isAuthentificated(auth);
     const isBackoffice = canManageBouquets(auth);
 
     useEffect(() => {
-        if (auth.token) {
-            dispatch(verifyToken());
-        }
+        dispatch(verifyToken());
     }, [dispatch]);
 
     useEffect(() => {
@@ -51,7 +54,7 @@ export default function App() {
             setShowForm(false);
             setBouquetEnEdition(null);
         }
-    }, [dispatch, auth.isAuthenticated, auth.token, isBackoffice]);
+    }, [dispatch, auth.isAuthenticated, auth.user?.id, isBackoffice]);
 
     const handleOpenCreate = () => {
         if (!isBackoffice) {
@@ -110,25 +113,56 @@ export default function App() {
         setFeedback({ type: "info", text: `« ${bouquet.nom} » ajouté au panier.` });
     };
 
+    const handleOpenCommandes = (tab) => {
+        const targetTab = tab || (isAdmin(auth) ? "toutes" : "mes");
+        setCommandesTab(targetTab);
+        setShowCommandes(true);
+    };
+
+    const handleSelectForOrder = (bouquet) => {
+        setPreselectedBouquet(bouquet);
+        document.getElementById("commande")?.scrollIntoView({ behavior: "smooth" });
+    };
+
     return (
         <>
             <Navbar
                 onOpenLogin={() => setShowLogin(true)}
-                onOpenCommandes={() => setShowCommandes(true)}
+                onOpenCommandes={handleOpenCommandes}
+                onOpenMesAchats={() => setShowMesAchats(true)}
             />
             <Carousel />
 
             <section id="bouquets" className="container my-5">
                 <h2 className="text-center mb-4">Nos bouquets</h2>
 
-                {isBackoffice && (
-                    <div className="text-center mb-4">
+                {isBackoffice ? (
+                    <div className="d-flex justify-content-center flex-wrap gap-2 mb-4">
                         <button
                             type="button"
                             className="btn btn-success"
                             onClick={handleOpenCreate}
                         >
                             + Ajouter un bouquet
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-outline-primary"
+                            onClick={() => handleOpenCommandes("toutes")}
+                        >
+                            Toutes les commandes
+                        </button>
+                    </div>
+                ) : (
+                    <div className="text-center mb-4">
+                        <button
+                            type="button"
+                            className="btn btn-success"
+                            onClick={() =>
+                                document.getElementById("commande")?.scrollIntoView({ behavior: "smooth" })
+                            }
+                        >
+                            Commander un bouquet
                         </button>
                     </div>
                 )}
@@ -171,6 +205,7 @@ export default function App() {
                             onToggleLike={handleToggleLike}
                             onShowLikes={handleShowLikes}
                             onAddToCart={handleAddToCart}
+                            onSelectForOrder={handleSelectForOrder}
                             onEdit={handleOpenEdit}
                             onDelete={handleDelete}
                         />
@@ -194,10 +229,26 @@ export default function App() {
 
             <CommandesModal
                 open={showCommandes}
+                initialTab={commandesTab}
                 onClose={() => setShowCommandes(false)}
             />
 
-            <Sections />
+            <MesAchatsModal
+                open={showMesAchats}
+                onClose={() => setShowMesAchats(false)}
+            />
+
+            <Sections
+                commandeContent={
+                    <CommandeForm
+                        bouquets={bouquets}
+                        preselectedBouquet={preselectedBouquet}
+                        onClearPreselection={() => setPreselectedBouquet(null)}
+                        onRequireLogin={() => setShowLogin(true)}
+                        onOpenMesCommandes={() => handleOpenCommandes("mes")}
+                    />
+                }
+            />
         </>
     );
 }

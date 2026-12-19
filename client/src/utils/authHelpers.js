@@ -5,7 +5,7 @@ import store from "../store/store";
  * Consulte l'état global géré par Redux pour déterminer si l'utilisateur est authentifié.
  */
 export function isAuthentificated(authState = store.getState().auth) {
-    return Boolean(authState?.isAuthenticated && authState?.token && authState?.user);
+    return Boolean(authState?.isAuthenticated && authState?.user);
 }
 
 /**
@@ -27,4 +27,14 @@ export function canManageBouquets(authState = store.getState().auth) {
         return false;
     }
     return ["admin", "employe"].includes(authState.user.role);
+}
+
+/**
+ * Vérifie si l'utilisateur authentifié est administrateur.
+ */
+export function isAdmin(authState = store.getState().auth) {
+    if (!isAuthentificated(authState)) {
+        return false;
+    }
+    return authState.user.role === "admin";
 }

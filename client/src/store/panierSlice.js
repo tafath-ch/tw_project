@@ -3,19 +3,7 @@ import { postData } from "../utils/api";
 import { loginUser, verifyToken, logoutUser } from "./authSlice";
 import { fetchBouquets } from "./bouquetsSlice";
 
-const AUTH_STORAGE_KEY = "fleurexpress_auth";
 const CART_STORAGE_PREFIX = "fleurexpress_panier_user_";
-
-function getInitialUserId() {
-    try {
-        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return parsed?.user?.id || null;
-    } catch {
-        return null;
-    }
-}
 
 function loadUserCart(userId) {
     if (!userId) return [];
@@ -47,7 +35,7 @@ export const validerAchat = createAsyncThunk(
     async (_, { getState, rejectWithValue }) => {
         const { auth, panier } = getState();
 
-        if (!auth.isAuthenticated || !auth.token) {
+        if (!auth.isAuthenticated || !auth.user) {
             return rejectWithValue("Veuillez vous connecter avant de valider votre achat.");
         }
 
@@ -57,7 +45,6 @@ export const validerAchat = createAsyncThunk(
 
         try {
             const payload = {
-                token: auth.token,
                 bouquets: panier.items.map((item) => ({
                     bouquetId: item.bouquet.id,
                     quantite: item.quantite
@@ -70,13 +57,11 @@ export const validerAchat = createAsyncThunk(
     }
 );
 
-const initialUserId = getInitialUserId();
-
 const panierSlice = createSlice({
     name: "panier",
     initialState: {
-        activeUserId: initialUserId,
-        items: loadUserCart(initialUserId),
+        activeUserId: null,
+        items: [],
         isOpen: false,
         submitting: false,
         error: null,
@@ -98,6 +83,22 @@ const panierSlice = createSlice({
                 existing.quantite += 1;
             } else {
                 state.items.push({ bouquet, quantite: 1 });
+            }
+            state.lastOrder = null;
+            saveUserCart(state.activeUserId, state.items);
+        },
+        addItemsToCart(state, action) {
+            const entries = Array.isArray(action.payload) ? action.payload : [];
+            for (const entry of entries) {
+                const bouquet = entry?.bouquet;
+                const quantite = Number(entry?.quantite || 0);
+                if (!bouquet || !Number.isInteger(quantite) || quantite <= 0) continue;
+                const existing = state.items.find((i) => i.bouquet.id === bouquet.id);
+                if (existing) {
+                    existing.quantite += quantite;
+                } else {
+                    state.items.push({ bouquet, quantite });
+                }
             }
             state.lastOrder = null;
             saveUserCart(state.activeUserId, state.items);
@@ -182,6 +183,7 @@ export const {
     openPanier,
     closePanier,
     addToCart,
+    addItemsToCart,
     updateCartQuantity,
     removeFromCart,
     clearCart

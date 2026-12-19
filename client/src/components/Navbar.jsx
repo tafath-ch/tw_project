@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { isAuthentificated, whoIsAuthentificated } from "../utils/authHelpers";
+import { isAuthentificated, whoIsAuthentificated, canManageBouquets } from "../utils/authHelpers";
 import { logoutUser } from "../store/authSlice";
 import { openPanier } from "../store/panierSlice";
 
-export default function Navbar({ onOpenLogin, onOpenCommandes }) {
+export default function Navbar({ onOpenLogin, onOpenCommandes, onOpenMesAchats }) {
     const dispatch = useDispatch();
     const auth = useSelector((state) => state.auth);
     const panierItems = useSelector((state) => state.panier.items);
@@ -14,8 +14,9 @@ export default function Navbar({ onOpenLogin, onOpenCommandes }) {
     const navRef = useRef(null);
 
     const authenticated = isAuthentificated(auth);
+    const isBackoffice = canManageBouquets(auth);
     const labelCompte = authenticated ? whoIsAuthentificated(auth) : "Mon Compte";
-    const totalArticles = panierItems.reduce((sum, i) => sum + i.quantite, 0);
+    const totalArticles = panierItems.length;
 
     useEffect(() => {
         setOpenDropdown(null);
@@ -132,6 +133,22 @@ export default function Navbar({ onOpenLogin, onOpenCommandes }) {
                             </a>
                         </li>
 
+                        {isBackoffice && (
+                            <li className="nav-item ms-lg-2 my-1 my-lg-0">
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-light btn-sm fw-semibold"
+                                    onClick={() => {
+                                        setOpenDropdown(null);
+                                        setMobileOpen(false);
+                                        onOpenCommandes("toutes");
+                                    }}
+                                >
+                                    Toutes les commandes
+                                </button>
+                            </li>
+                        )}
+
                         <li className="nav-item ms-lg-2 my-1 my-lg-0">
                             <button
                                 type="button"
@@ -183,6 +200,21 @@ export default function Navbar({ onOpenLogin, onOpenCommandes }) {
                                         </span>
                                     </li>
                                     <li><hr className="dropdown-divider" /></li>
+                                    {isBackoffice && (
+                                        <li>
+                                            <button
+                                                type="button"
+                                                className="dropdown-item fw-semibold"
+                                                onClick={() => {
+                                                    setOpenDropdown(null);
+                                                    setMobileOpen(false);
+                                                    onOpenCommandes("toutes");
+                                                }}
+                                            >
+                                                Toutes les commandes
+                                            </button>
+                                        </li>
+                                    )}
                                     <li>
                                         <button
                                             type="button"
@@ -190,7 +222,20 @@ export default function Navbar({ onOpenLogin, onOpenCommandes }) {
                                             onClick={() => {
                                                 setOpenDropdown(null);
                                                 setMobileOpen(false);
-                                                onOpenCommandes();
+                                                onOpenMesAchats();
+                                            }}
+                                        >
+                                            Mes achats
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button
+                                            type="button"
+                                            className="dropdown-item"
+                                            onClick={() => {
+                                                setOpenDropdown(null);
+                                                setMobileOpen(false);
+                                                onOpenCommandes("mes");
                                             }}
                                         >
                                             Mes commandes

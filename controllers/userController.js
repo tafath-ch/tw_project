@@ -1,6 +1,14 @@
 const bcrypt = require("bcrypt");
 const { User, Bouquet, Like } = require("../models");
-const { signToken, revokeToken, extractBearerToken } = require("../middleware/authJwt");
+const {
+    JWT_COOKIE_NAME,
+    JWT_COOKIE_MAX_AGE,
+    getCookieOptions,
+    signToken,
+    revokeToken,
+    extractBearerToken,
+    extractCookieToken
+} = require("../middleware/authJwt");
 
 // ======================================
 // 1. AUTHENTIFICATION (POST /api/user)
@@ -38,6 +46,12 @@ exports.login = async (req, res) => {
         }
 
         const token = signToken(utilisateur);
+
+        // Placer le JWT dans un cookie httpOnly valable 1 heure
+        res.cookie(JWT_COOKIE_NAME, token, {
+            ...getCookieOptions(),
+            maxAge: JWT_COOKIE_MAX_AGE
+        });
 
         // Récupérer le nombre de likes de chaque bouquet (uniquement si authentifié)
         const bouquets = await Bouquet.findAll({ attributes: ["id", "nom"] });
@@ -103,10 +117,17 @@ exports.me = async (req, res) => {
 // 3. DECONNEXION (POST /api/user/logout)
 // ======================================
 exports.logout = (req, res) => {
-    const token = extractBearerToken(req);
-    if (token) {
-        revokeToken(token);
+    const bearerToken = extractBearerToken(req);
+    const cookieToken = extractCookieToken(req);
+
+    if (bearerToken) {
+        revokeToken(bearerToken);
     }
+    if (cookieToken && cookieToken !== bearerToken) {
+        revokeToken(cookieToken);
+    }
+
+    res.clearCookie(JWT_COOKIE_NAME, getCookieOptions());
 
     if (req.session) {
         req.session.destroy(() => {

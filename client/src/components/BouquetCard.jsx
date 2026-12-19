@@ -7,6 +7,7 @@ export default function BouquetCard({
     onToggleLike,
     onShowLikes,
     onAddToCart,
+    onSelectForOrder,
     onEdit,
     onDelete
 }) {
@@ -97,6 +98,16 @@ export default function BouquetCard({
                             >
                                 + Ajouter au panier
                             </button>
+
+                            {onSelectForOrder && (
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-outline-primary w-100"
+                                    onClick={() => onSelectForOrder(bouquet)}
+                                >
+                                    Acheter via formulaire
+                                </button>
+                            )}
 
                             {isBackoffice && (
                                 <div className="d-flex justify-content-center gap-2">

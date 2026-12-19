@@ -22,13 +22,14 @@ function buildHeaders(customHeaders = {}, includeJsonContentType = false) {
 }
 
 /**
- * Effectue une requête HTTP GET (ou personnalisée) avec en-tête Authorization si un JWT est présent.
+ * Effectue une requête HTTP GET (ou personnalisée) avec cookies (httpOnly) et en-tête Authorization si un JWT est présent.
  */
 export async function fetchData(url, options = {}) {
     const headers = buildHeaders(options.headers || {}, false);
 
     const response = await fetch(url, {
         ...options,
+        credentials: options.credentials || "include",
         headers
     });
 
@@ -40,7 +41,7 @@ export async function fetchData(url, options = {}) {
 }
 
 /**
- * Effectue une requête HTTP POST/PUT/DELETE (JSON ou FormData) avec en-tête Authorization si un JWT est présent.
+ * Effectue une requête HTTP POST/PUT/DELETE (JSON ou FormData) avec cookies (httpOnly) et en-tête Authorization si un JWT est présent.
  */
 export async function postData(url, body, options = {}) {
     const method = options.method || "POST";
@@ -50,6 +51,7 @@ export async function postData(url, body, options = {}) {
     const response = await fetch(url, {
         ...options,
         method,
+        credentials: options.credentials || "include",
         headers,
         body: body === undefined ? undefined : (isFormData ? body : JSON.stringify(body))
     });

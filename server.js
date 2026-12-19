@@ -22,7 +22,16 @@ const bouquetRoutes = require("./routes/bouquetRoutes");
 const fleurRoutes = require("./routes/fleurRoutes");
 const userRoutes = require("./routes/userRoutes");
 const commandeRoutes = require("./routes/commandeRoutes");
-const { optionalAuth } = require("./middleware/authJwt");
+const {
+    JWT_COOKIE_NAME,
+    JWT_COOKIE_MAX_AGE,
+    getCookieOptions,
+    signToken,
+    revokeToken,
+    extractBearerToken,
+    extractCookieToken,
+    optionalAuth
+} = require("./middleware/authJwt");
 
 const server = express();
 const PORT = process.env.PORT || 5000;
@@ -290,8 +299,15 @@ server.post("/api/login", async (req, res) => {
                     });
                 }
 
+                const token = signToken(utilisateur);
+                res.cookie(JWT_COOKIE_NAME, token, {
+                    ...getCookieOptions(),
+                    maxAge: JWT_COOKIE_MAX_AGE
+                });
+
                 res.json({
                     message: "Connexion réussie !",
+                    token,
                     user: {
                         id: utilisateur.id,
                         login: utilisateur.login,
@@ -339,6 +355,16 @@ server.get("/api/session", async (req, res) => {
 });
 
 server.post("/api/logout", (req, res) => {
+    const bearerToken = extractBearerToken(req);
+    const cookieToken = extractCookieToken(req);
+    if (bearerToken) {
+        revokeToken(bearerToken);
+    }
+    if (cookieToken && cookieToken !== bearerToken) {
+        revokeToken(cookieToken);
+    }
+    res.clearCookie(JWT_COOKIE_NAME, getCookieOptions());
+
     req.session.destroy((erreur) => {
         if (erreur) {
             return res.status(500).json({
