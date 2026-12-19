@@ -62,15 +62,15 @@ server.use("/assets", express.static(path.join(__dirname, "public")));
 
 server.use(
     "/css",
-    express.static(path.join(__dirname, "node_modules/bootstrap/dist/css"))
+    express.static(path.join(__dirname, "../node_modules/bootstrap/dist/css"))
 );
 
 server.use(
     "/js",
-    express.static(path.join(__dirname, "node_modules/bootstrap/dist/js"))
+    express.static(path.join(__dirname, "../node_modules/bootstrap/dist/js"))
 );
 
-const distDir = path.join(__dirname, "dist");
+const distDir = path.join(__dirname, "../frontend/dist");
 if (fs.existsSync(distDir)) {
     server.use(express.static(distDir));
 }

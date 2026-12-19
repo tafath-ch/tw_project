@@ -2,13 +2,13 @@
   "name": "base-projet",
   "version": "1.0.0",
   "description": "",
-  "main": "server.js",
+  "main": "backend/server.js",
   "scripts": {
-    "server": "node server.js",
-    "dev": "nodemon server.js",
-    "client": "vite",
-    "build": "vite build",
-    "tailwind": "npx @tailwindcss/cli -i ./src/input.css -o ./public/css/tailwind.css --watch"
+    "server": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "client": "vite --config frontend/vite.config.mjs",
+    "build": "vite build --config frontend/vite.config.mjs",
+    "tailwind": "npx @tailwindcss/cli -i ./backend/src/input.css -o ./backend/public/css/tailwind.css --watch"
   },
   "keywords": [],
   "author": "",

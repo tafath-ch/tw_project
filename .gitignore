@@ -1,6 +1,8 @@
 node_modules/
 dist/
+frontend/dist/
 database.sqlite
+backend/database.sqlite
 .env
 cookies.txt
 *.log
