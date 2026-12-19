@@ -2,6 +2,11 @@
 
 Application e-commerce de bouquets de fleurs réalisée dans le cadre du module **Technologies Web (M2 GL)**.
 
+## Déploiement en ligne
+
+- **Application déployée (Render)** : https://fleurexpress-tw.onrender.com/
+  *(Sur le plan gratuit Render, le premier chargement après une période d'inactivité peut prendre 30 à 50 secondes pour réveiller le serveur.)*
+
 ## Technologies utilisées
 
 - **Front-end** : React 19, Redux Toolkit, Vite, Bootstrap 5
