@@ -36,6 +36,9 @@ const {
 const server = express();
 const PORT = process.env.PORT || 5000;
 
+// Faire confiance au proxy HTTPS (Render, etc.)
+server.set("trust proxy", 1);
+
 // ======================================
 // 2. CONFIGURATION GENERALE
 // ======================================
